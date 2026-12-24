@@ -1,0 +1,233 @@
+=== TABLES (public) ===
+admin
+avaliacao
+categoria
+cliente
+codigo
+item_pedido
+leilao
+pedido
+produto
+produto_leilao
+produto_venda
+usuario
+vendedor
+
+=== VIEWS ===
+
+=== COLUMNS ===
+admin | usuario_id | uuid | uuid | NO | None | 1
+admin | nivel_acesso | USER-DEFINED | nivel_acesso_enum | NO | 'ADMIN'::nivel_acesso_enum | 2
+avaliacao | id_avaliacao | uuid | uuid | NO | gen_random_uuid() | 1
+avaliacao | cliente_id | uuid | uuid | NO | None | 2
+avaliacao | produto_id | uuid | uuid | NO | None | 3
+avaliacao | comentario | text | text | YES | None | 4
+avaliacao | valor_avaliacao | numeric | numeric | NO | None | 5
+avaliacao | data_avaliacao | date | date | NO | CURRENT_DATE | 6
+categoria | id_categoria | uuid | uuid | NO | gen_random_uuid() | 1
+categoria | nome_categoria | character varying | varchar | NO | None | 2
+categoria | descricao_categoria | text | text | YES | None | 3
+cliente | usuario_id | uuid | uuid | NO | None | 1
+cliente | local_entrega | text | text | YES | None | 2
+cliente | carteira_leilao | character varying | varchar | YES | None | 3
+codigo | id_codigo | uuid | uuid | NO | gen_random_uuid() | 1
+codigo | usuario_id | uuid | uuid | NO | None | 2
+codigo | codigo_hash | character varying | varchar | NO | None | 3
+codigo | data_expiracao | timestamp without time zone | timestamp | NO | None | 4
+codigo | estado | boolean | bool | NO | true | 5
+item_pedido | pedido_id | uuid | uuid | NO | None | 1
+item_pedido | produto_id | uuid | uuid | NO | None | 2
+item_pedido | quantidade | integer | int4 | NO | None | 3
+item_pedido | preco_unitario | numeric | numeric | NO | None | 4
+leilao | id_leilao | uuid | uuid | NO | gen_random_uuid() | 1
+leilao | produto_leilao_id | uuid | uuid | NO | None | 2
+leilao | cliente_id | uuid | uuid | NO | None | 3
+leilao | lance_inicial | numeric | numeric | NO | None | 4
+leilao | lance_final | numeric | numeric | NO | None | 5
+pedido | id_pedido | uuid | uuid | NO | gen_random_uuid() | 1
+pedido | cliente_id | uuid | uuid | NO | None | 2
+pedido | data_pedido | date | date | NO | CURRENT_DATE | 3
+pedido | valor_total | numeric | numeric | NO | 0.00 | 4
+pedido | estado | USER-DEFINED | estado_pedido_enum | NO | 'PENDENTE'::estado_pedido_enum | 5
+produto | id | uuid | uuid | NO | gen_random_uuid() | 1
+produto | vendedor_id | uuid | uuid | NO | None | 2
+produto | categoria_id | uuid | uuid | NO | None | 3
+produto | nome_produto | character varying | varchar | NO | None | 4
+produto | tag | character varying | varchar | YES | None | 5
+produto | imagem | text | text | YES | None | 6
+produto | quant | integer | int4 | NO | 1 | 7
+produto | descricao | text | text | YES | None | 8
+produto | forma_pagamento | USER-DEFINED | forma_pagamento_enum | NO | 'MULTICAIXA_EXPRESS'::forma_pagamento_enum | 9
+produto_leilao | produto_id | uuid | uuid | NO | None | 1
+produto_leilao | preco_inicial | numeric | numeric | NO | None | 2
+produto_leilao | diretrizes | text | text | YES | None | 3
+produto_leilao | data_inicio | timestamp without time zone | timestamp | NO | None | 4
+produto_leilao | data_fim | timestamp without time zone | timestamp | NO | None | 5
+produto_venda | produto_id | uuid | uuid | NO | None | 1
+produto_venda | preco | numeric | numeric | NO | None | 2
+usuario | id | uuid | uuid | NO | gen_random_uuid() | 1
+usuario | nome | character varying | varchar | NO | None | 2
+usuario | numero_telefone | character varying | varchar | NO | None | 3
+usuario | email | character varying | varchar | NO | None | 4
+usuario | foto | text | text | YES | None | 5
+usuario | data_criacao | date | date | NO | CURRENT_DATE | 6
+usuario | endereco | text | text | YES | None | 7
+usuario | palavra_passe | character varying | varchar | NO | None | 8
+vendedor | usuario_id | uuid | uuid | NO | None | 1
+vendedor | nif | character varying | varchar | NO | None | 2
+vendedor | doc_img | text | text | YES | None | 3
+vendedor | whatsapp | text | text | YES | None | 4
+vendedor | tipo_servico | USER-DEFINED | tipo_servico_enum | NO | 'VENDA_E_LEILAO'::tipo_servico_enum | 5
+
+=== ENUM TYPES ===
+estado_pedido_enum | PENDENTE | 1.0
+estado_pedido_enum | PAGO | 2.0
+estado_pedido_enum | EM_PREPARACAO | 3.0
+estado_pedido_enum | ENVIADO | 4.0
+estado_pedido_enum | ENTREGUE | 5.0
+estado_pedido_enum | CANCELADO | 6.0
+forma_pagamento_enum | MULTICAIXA_EXPRESS | 1.0
+forma_pagamento_enum | TRANSFERENCIA_BANCARIA | 2.0
+forma_pagamento_enum | REFERENCIA_MULTICAIXA | 3.0
+forma_pagamento_enum | DINHEIRO | 4.0
+nivel_acesso_enum | MODERADOR | 1.0
+nivel_acesso_enum | ADMIN | 2.0
+nivel_acesso_enum | SUPER_ADMIN | 3.0
+tipo_servico_enum | VENDA_DIRETA | 1.0
+tipo_servico_enum | LEILAO | 2.0
+tipo_servico_enum | VENDA_E_LEILAO | 3.0
+
+=== CONSTRAINTS ===
+admin | admin_nivel_acesso_not_null | CHECK | None | admin | nivel_acesso
+admin | admin_usuario_id_not_null | CHECK | None | admin | usuario_id
+admin | admin_usuario_id_fkey | FOREIGN KEY | usuario_id | usuario | id
+admin | admin_pkey | PRIMARY KEY | usuario_id | admin | usuario_id
+avaliacao | avaliacao_cliente_id_not_null | CHECK | None | avaliacao | cliente_id
+avaliacao | avaliacao_data_avaliacao_not_null | CHECK | None | avaliacao | data_avaliacao
+avaliacao | avaliacao_id_avaliacao_not_null | CHECK | None | avaliacao | id_avaliacao
+avaliacao | avaliacao_produto_id_not_null | CHECK | None | avaliacao | produto_id
+avaliacao | avaliacao_valor_avaliacao_check | CHECK | None | avaliacao | valor_avaliacao
+avaliacao | avaliacao_valor_avaliacao_not_null | CHECK | None | avaliacao | valor_avaliacao
+avaliacao | avaliacao_cliente_id_fkey | FOREIGN KEY | cliente_id | cliente | usuario_id
+avaliacao | avaliacao_produto_id_fkey | FOREIGN KEY | produto_id | produto | id
+avaliacao | avaliacao_pkey | PRIMARY KEY | id_avaliacao | avaliacao | id_avaliacao
+categoria | categoria_id_categoria_not_null | CHECK | None | categoria | id_categoria
+categoria | categoria_nome_categoria_not_null | CHECK | None | categoria | nome_categoria
+categoria | categoria_pkey | PRIMARY KEY | id_categoria | categoria | id_categoria
+categoria | categoria_nome_categoria_key | UNIQUE | nome_categoria | categoria | nome_categoria
+cliente | cliente_usuario_id_not_null | CHECK | None | cliente | usuario_id
+cliente | cliente_usuario_id_fkey | FOREIGN KEY | usuario_id | usuario | id
+cliente | cliente_pkey | PRIMARY KEY | usuario_id | cliente | usuario_id
+codigo | codigo_codigo_hash_not_null | CHECK | None | codigo | codigo_hash
+codigo | codigo_data_expiracao_not_null | CHECK | None | codigo | data_expiracao
+codigo | codigo_estado_not_null | CHECK | None | codigo | estado
+codigo | codigo_id_codigo_not_null | CHECK | None | codigo | id_codigo
+codigo | codigo_usuario_id_not_null | CHECK | None | codigo | usuario_id
+codigo | codigo_usuario_id_fkey | FOREIGN KEY | usuario_id | usuario | id
+codigo | codigo_pkey | PRIMARY KEY | id_codigo | codigo | id_codigo
+item_pedido | item_pedido_pedido_id_not_null | CHECK | None | item_pedido | pedido_id
+item_pedido | item_pedido_preco_unitario_not_null | CHECK | None | item_pedido | preco_unitario
+item_pedido | item_pedido_produto_id_not_null | CHECK | None | item_pedido | produto_id
+item_pedido | item_pedido_quantidade_check | CHECK | None | item_pedido | quantidade
+item_pedido | item_pedido_quantidade_not_null | CHECK | None | item_pedido | quantidade
+item_pedido | item_pedido_pedido_id_fkey | FOREIGN KEY | pedido_id | pedido | id_pedido
+item_pedido | item_pedido_produto_id_fkey | FOREIGN KEY | produto_id | produto | id
+item_pedido | item_pedido_pkey | PRIMARY KEY | produto_id | item_pedido | produto_id
+item_pedido | item_pedido_pkey | PRIMARY KEY | produto_id | item_pedido | pedido_id
+item_pedido | item_pedido_pkey | PRIMARY KEY | pedido_id | item_pedido | produto_id
+item_pedido | item_pedido_pkey | PRIMARY KEY | pedido_id | item_pedido | pedido_id
+leilao | leilao_cliente_id_not_null | CHECK | None | leilao | cliente_id
+leilao | leilao_id_leilao_not_null | CHECK | None | leilao | id_leilao
+leilao | leilao_lance_final_not_null | CHECK | None | leilao | lance_final
+leilao | leilao_lance_inicial_not_null | CHECK | None | leilao | lance_inicial
+leilao | leilao_produto_leilao_id_not_null | CHECK | None | leilao | produto_leilao_id
+leilao | leilao_cliente_id_fkey | FOREIGN KEY | cliente_id | cliente | usuario_id
+leilao | leilao_produto_leilao_id_fkey | FOREIGN KEY | produto_leilao_id | produto_leilao | produto_id
+leilao | leilao_pkey | PRIMARY KEY | id_leilao | leilao | id_leilao
+pedido | pedido_cliente_id_not_null | CHECK | None | pedido | cliente_id
+pedido | pedido_data_pedido_not_null | CHECK | None | pedido | data_pedido
+pedido | pedido_estado_not_null | CHECK | None | pedido | estado
+pedido | pedido_id_pedido_not_null | CHECK | None | pedido | id_pedido
+pedido | pedido_valor_total_not_null | CHECK | None | pedido | valor_total
+pedido | pedido_cliente_id_fkey | FOREIGN KEY | cliente_id | cliente | usuario_id
+pedido | pedido_pkey | PRIMARY KEY | id_pedido | pedido | id_pedido
+produto | produto_categoria_id_not_null | CHECK | None | produto | categoria_id
+produto | produto_forma_pagamento_not_null | CHECK | None | produto | forma_pagamento
+produto | produto_id_not_null | CHECK | None | produto | id
+produto | produto_nome_produto_not_null | CHECK | None | produto | nome_produto
+produto | produto_quant_check | CHECK | None | produto | quant
+produto | produto_quant_not_null | CHECK | None | produto | quant
+produto | produto_vendedor_id_not_null | CHECK | None | produto | vendedor_id
+produto | produto_categoria_id_fkey | FOREIGN KEY | categoria_id | categoria | id_categoria
+produto | produto_vendedor_id_fkey | FOREIGN KEY | vendedor_id | vendedor | usuario_id
+produto | produto_pkey | PRIMARY KEY | id | produto | id
+produto_leilao | chk_datas_leilao | CHECK | None | produto_leilao | data_fim
+produto_leilao | chk_datas_leilao | CHECK | None | produto_leilao | data_inicio
+produto_leilao | produto_leilao_data_fim_not_null | CHECK | None | produto_leilao | data_fim
+produto_leilao | produto_leilao_data_inicio_not_null | CHECK | None | produto_leilao | data_inicio
+produto_leilao | produto_leilao_preco_inicial_check | CHECK | None | produto_leilao | preco_inicial
+produto_leilao | produto_leilao_preco_inicial_not_null | CHECK | None | produto_leilao | preco_inicial
+produto_leilao | produto_leilao_produto_id_not_null | CHECK | None | produto_leilao | produto_id
+produto_leilao | produto_leilao_produto_id_fkey | FOREIGN KEY | produto_id | produto | id
+produto_leilao | produto_leilao_pkey | PRIMARY KEY | produto_id | produto_leilao | produto_id
+produto_venda | produto_venda_preco_check | CHECK | None | produto_venda | preco
+produto_venda | produto_venda_preco_not_null | CHECK | None | produto_venda | preco
+produto_venda | produto_venda_produto_id_not_null | CHECK | None | produto_venda | produto_id
+produto_venda | produto_venda_produto_id_fkey | FOREIGN KEY | produto_id | produto | id
+produto_venda | produto_venda_pkey | PRIMARY KEY | produto_id | produto_venda | produto_id
+usuario | usuario_data_criacao_not_null | CHECK | None | usuario | data_criacao
+usuario | usuario_email_not_null | CHECK | None | usuario | email
+usuario | usuario_id_not_null | CHECK | None | usuario | id
+usuario | usuario_nome_not_null | CHECK | None | usuario | nome
+usuario | usuario_numero_telefone_not_null | CHECK | None | usuario | numero_telefone
+usuario | usuario_password_not_null | CHECK | None | usuario | palavra_passe
+usuario | usuario_pkey | PRIMARY KEY | id | usuario | id
+usuario | usuario_email_key | UNIQUE | email | usuario | email
+usuario | usuario_numero_telefone_key | UNIQUE | numero_telefone | usuario | numero_telefone
+vendedor | vendedor_nif_not_null | CHECK | None | vendedor | nif
+vendedor | vendedor_tipo_servico_not_null | CHECK | None | vendedor | tipo_servico
+vendedor | vendedor_usuario_id_not_null | CHECK | None | vendedor | usuario_id
+vendedor | vendedor_usuario_id_fkey | FOREIGN KEY | usuario_id | usuario | id
+vendedor | vendedor_pkey | PRIMARY KEY | usuario_id | vendedor | usuario_id
+vendedor | vendedor_nif_key | UNIQUE | nif | vendedor | nif
+
+=== INDEXES ===
+admin | admin_pkey | CREATE UNIQUE INDEX admin_pkey ON public.admin USING btree (usuario_id)
+avaliacao | avaliacao_pkey | CREATE UNIQUE INDEX avaliacao_pkey ON public.avaliacao USING btree (id_avaliacao)
+avaliacao | idx_avaliacao_produto | CREATE INDEX idx_avaliacao_produto ON public.avaliacao USING btree (produto_id)
+categoria | categoria_nome_categoria_key | CREATE UNIQUE INDEX categoria_nome_categoria_key ON public.categoria USING btree (nome_categoria)
+categoria | categoria_pkey | CREATE UNIQUE INDEX categoria_pkey ON public.categoria USING btree (id_categoria)
+cliente | cliente_pkey | CREATE UNIQUE INDEX cliente_pkey ON public.cliente USING btree (usuario_id)
+codigo | codigo_pkey | CREATE UNIQUE INDEX codigo_pkey ON public.codigo USING btree (id_codigo)
+item_pedido | item_pedido_pkey | CREATE UNIQUE INDEX item_pedido_pkey ON public.item_pedido USING btree (pedido_id, produto_id)
+leilao | leilao_pkey | CREATE UNIQUE INDEX leilao_pkey ON public.leilao USING btree (id_leilao)
+pedido | idx_pedido_cliente | CREATE INDEX idx_pedido_cliente ON public.pedido USING btree (cliente_id)
+pedido | pedido_pkey | CREATE UNIQUE INDEX pedido_pkey ON public.pedido USING btree (id_pedido)
+produto | idx_produto_categoria | CREATE INDEX idx_produto_categoria ON public.produto USING btree (categoria_id)
+produto | idx_produto_vendedor | CREATE INDEX idx_produto_vendedor ON public.produto USING btree (vendedor_id)
+produto | produto_pkey | CREATE UNIQUE INDEX produto_pkey ON public.produto USING btree (id)
+produto_leilao | produto_leilao_pkey | CREATE UNIQUE INDEX produto_leilao_pkey ON public.produto_leilao USING btree (produto_id)
+produto_venda | produto_venda_pkey | CREATE UNIQUE INDEX produto_venda_pkey ON public.produto_venda USING btree (produto_id)
+usuario | usuario_email_key | CREATE UNIQUE INDEX usuario_email_key ON public.usuario USING btree (email)
+usuario | usuario_numero_telefone_key | CREATE UNIQUE INDEX usuario_numero_telefone_key ON public.usuario USING btree (numero_telefone)
+usuario | usuario_pkey | CREATE UNIQUE INDEX usuario_pkey ON public.usuario USING btree (id)
+vendedor | vendedor_nif_key | CREATE UNIQUE INDEX vendedor_nif_key ON public.vendedor USING btree (nif)
+vendedor | vendedor_pkey | CREATE UNIQUE INDEX vendedor_pkey ON public.vendedor USING btree (usuario_id)
+
+=== ALENUM alembic_version exists? ===
+None
+
+=== ROW COUNTS (read-only estimate via reltuples) ===
+admin | -1
+avaliacao | -1
+categoria | -1
+cliente | -1
+codigo | -1
+item_pedido | -1
+leilao | -1
+pedido | -1
+produto | -1
+produto_leilao | -1
+produto_venda | -1
+usuario | -1
+vendedor | -1

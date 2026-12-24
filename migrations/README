@@ -1,0 +1,25 @@
+# Alembic migrations
+
+Phase 1 status: Alembic is configured but **no migrations exist and none
+should be generated yet**.
+
+The target database `pambalatech` already contains the production schema.
+Running `alembic revision --autogenerate` before the schema is mapped into
+SQLAlchemy models would produce a migration that tries to DROP every
+existing table — that must never be applied.
+
+Current safety state:
+
+- `migrations/env.py` sets `target_metadata = None`, which disables
+  autogenerate diffing entirely.
+- `sqlalchemy.url` in `alembic.ini` is empty; the URL is injected at runtime
+  from `DATABASE_URL` (settings), so no credentials are stored in files.
+
+Next steps (later phases, require explicit approval):
+
+1. Inspect the real schema (tables, columns, ENUMs, PKs, FKs, indexes,
+   constraints) with read-only queries.
+2. Map the schema into `app/models/`.
+3. Point `target_metadata` at `Base.metadata` (importing all models).
+4. Use `alembic stamp <revision>` to baseline the existing schema instead of
+   replaying CREATE TABLE statements.
