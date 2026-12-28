@@ -1,0 +1,47 @@
+"""Read/write queries for `usuario`."""
+
+import uuid
+
+from sqlalchemy import or_, select, func
+from sqlalchemy.orm import Session
+
+from app.models.usuario import Usuario
+
+
+def find_by_email_or_phone(db: Session, login: str) -> Usuario | None:
+    """Find a user by normalized email OR exact phone number."""
+    login_clean = login.strip()
+    login_lower = login_clean.lower()
+    stmt = select(Usuario).where(
+        or_(
+            func.lower(Usuario.email) == login_lower,
+            Usuario.numero_telefone == login_clean,
+        )
+    )
+    return db.execute(stmt).scalar_one_or_none()
+
+
+def email_exists(db: Session, email: str) -> bool:
+    return (
+        db.execute(
+            select(func.count()).select_from(Usuario).where(
+                func.lower(Usuario.email) == email.lower()
+            )
+        ).scalar_one()
+        > 0
+    )
+
+
+def phone_exists(db: Session, numero_telefone: str) -> bool:
+    return (
+        db.execute(
+            select(func.count()).select_from(Usuario).where(
+                Usuario.numero_telefone == numero_telefone
+            )
+        ).scalar_one()
+        > 0
+    )
+
+
+def get_by_id(db: Session, usuario_id: uuid.UUID) -> Usuario | None:
+    return db.get(Usuario, usuario_id)

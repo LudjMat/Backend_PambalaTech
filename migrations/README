@@ -1,25 +1,111 @@
 # Alembic migrations
 
-Phase 1 status: Alembic is configured but **no migrations exist and none
-should be generated yet**.
+## Estado atual (Fase 4.2.2)
 
-The target database `pambalatech` already contains the production schema.
-Running `alembic revision --autogenerate` before the schema is mapped into
-SQLAlchemy models would produce a migration that tries to DROP every
-existing table — that must never be applied.
+As migrations existentes estão aplicadas em produção:
 
-Current safety state:
+- `0001_baseline` — baseline vazio (registado via `alembic stamp`)
+- `0002_auth_prep` — tabela `refresh_token` + coluna `codigo.proposito`
+- `0003_rate_limit` — tabela `rate_limit` para rate limiting persistente
 
-- `migrations/env.py` sets `target_metadata = None`, which disables
-  autogenerate diffing entirely.
-- `sqlalchemy.url` in `alembic.ini` is empty; the URL is injected at runtime
-  from `DATABASE_URL` (settings), so no credentials are stored in files.
+A base de dados `pambalatech` (produção) já continha o schema de produção
+antes do Alembic. O baseline foi registado com `alembic stamp head` sem
+executar `upgrade()` — o schema pré-existente não foi recriado pelas migrations.
 
-Next steps (later phases, require explicit approval):
+## Segurança
 
-1. Inspect the real schema (tables, columns, ENUMs, PKs, FKs, indexes,
-   constraints) with read-only queries.
-2. Map the schema into `app/models/`.
-3. Point `target_metadata` at `Base.metadata` (importing all models).
-4. Use `alembic stamp <revision>` to baseline the existing schema instead of
-   replaying CREATE TABLE statements.
+- `migrations/env.py` define `target_metadata = Base.metadata` (importando
+  todos os modelos) para permitir `alembic check` e autogenerate futuro.
+- `sqlalchemy.url` em `alembic.ini` está vazio; a URL é injetada em runtime
+  a partir de `DATABASE_URL` (settings), sem credenciais em ficheiros.
+- **Nunca executar `alembic upgrade` na produção sem revisão manual.**
+
+## Preparar ambiente de teste (`pambalatech_test`)
+
+### Procedimento A: Usar pytest (recomendado para desenvolvimento)
+
+As fixtures de teste em `tests/test_hardening.py` constroem o schema automaticamente:
+
+```bash
+# 1. Criar a BD (uma vez)
+psql -c "CREATE DATABASE pambalatech_test"
+
+# 2. Executar pytest — a fixture test_engine:
+#    - Cria a BD se não existe
+#    - DROP SCHEMA public CASCADE
+#    - Cria SCHEMA public
+#    - Cria ENUMs manualmente
+#    - Executa Base.metadata.create_all(engine)
+#    - Executa stamp_alembic_head
+pytest
+```
+
+**Nota:** O Procedimento A é independente e não deve ser misturado com importação
+de schema via pg_dump.
+
+### Procedimento B: Replicar schema da produção (para testes de integração)
+
+Este procedimento copia a estrutura da produção para uma BD de teste separada.
+
+```bash
+# 1. Confirmar que a produção está em 0003_rate_limit
+export DATABASE_URL="postgresql+psycopg://USER:PASS@HOST:5432/pambalatech"
+alembic current  # Deve mostrar "0003_rate_limit (head)"
+
+# 2. Criar BD de testes separada
+psql -c "CREATE DATABASE pambalatech_test"
+
+# 3. Importar apenas o schema (sem dados)
+pg_dump -s -d pambalatech | psql -d pambalatech_test
+
+# 4. Confirmar que o schema importado corresponde à origem
+#    (verificar manualmente que as tabelas esperadas existem)
+psql -d pambalatech_test -c "\dt"  # Listar tabelas
+psql -d pambalatech_test -c "\d rate_limit"  # Verificar tabela rate_limit
+
+# 5. Configurar DATABASE_URL para a BD de testes
+export DATABASE_URL="postgresql+psycopg://USER:PASS@HOST:5432/pambalatech_test"
+
+# 6. Stamp com 0003_rate_limit (EXCLUSIVAMENTE na BD de testes)
+alembic stamp 0003_rate_limit
+
+# 7. Verificar versão atual
+alembic current  # Deve mostrar "0003_rate_limit (head)"
+
+# 8. Verificar sincronização com modelos
+alembic check  # Deve reportar "No new upgrade operations detected"
+```
+
+**IMPORTANTE:**
+- `pg_dump -s` copia apenas a estrutura das tabelas, **não os dados**.
+- A tabela `alembic_version` é criada vazia (sem registo da revisão).
+- `alembic stamp 0003_rate_limit` regista a revisão sem executar migrations.
+- Este `stamp` só deve ser executado na BD de testes, **nunca na produção**.
+- O `stamp` só é correto se a estrutura importada corresponder efetivamente à revisão 0003.
+- `alembic check` confirma que os modelos Python correspondem ao schema importado,
+  mas não comprova que todas as tabelas/constraints da origem foram copiadas
+  (verificação manual adicional é recomendada).
+
+### Notas sobre `alembic stamp`
+
+- `stamp head` é usado quando o schema já corresponde ao estado das migrations
+  (ex: após `Base.metadata.create_all` nas fixtures de teste).
+- `stamp <revision>` regista a revisão na tabela `alembic_version` sem executar
+  as migrations correspondentes.
+- O `stamp` é seguro apenas quando a estrutura da BD já corresponde a essa revisão.
+- Nunca executar `stamp` ou `upgrade` na produção sem revisão manual.
+- Os testes em `tests/test_hardening.py` verificam o comportamento das
+  migrations e do rate limiting.
+
+## Verificar estado das migrations
+
+```bash
+# Verificar que a BD está sincronizada com os modelos
+alembic check
+
+# Verificar versão atual
+alembic current
+
+# Verificar histórico
+alembic history
+```

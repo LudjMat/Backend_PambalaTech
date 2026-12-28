@@ -4,7 +4,7 @@ from fastapi import FastAPI
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
 
-from app.api.v1 import categories, products
+from app.api.v1 import auth, categories, products
 from app.core.config import settings
 from app.core.database import get_engine
 
@@ -16,6 +16,7 @@ app = FastAPI(
     redoc_url="/redoc",
 )
 
+app.include_router(auth.router, prefix=settings.API_V1_PREFIX)
 app.include_router(categories.router, prefix=settings.API_V1_PREFIX)
 app.include_router(products.router, prefix=settings.API_V1_PREFIX)
 

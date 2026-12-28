@@ -29,8 +29,10 @@ class Usuario(Base):
     )
     endereco: Mapped[str | None] = mapped_column(Text)
     palavra_passe: Mapped[str] = mapped_column(String(255), nullable=False)
+    email_verificado_em: Mapped[date | None] = mapped_column(nullable=True)
 
     cliente: Mapped["Cliente"] = relationship(back_populates="usuario", uselist=False)
     vendedor: Mapped["Vendedor"] = relationship(back_populates="usuario", uselist=False)
     admin: Mapped["Admin"] = relationship(back_populates="usuario", uselist=False)
     codigos: Mapped[list["Codigo"]] = relationship(back_populates="usuario")
+    refresh_tokens: Mapped[list["RefreshToken"]] = relationship()

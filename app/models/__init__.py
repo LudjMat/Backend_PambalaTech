@@ -20,8 +20,10 @@ from app.models.item_pedido import ItemPedido
 from app.models.leilao import Leilao
 from app.models.pedido import Pedido
 from app.models.produto import Produto
+from app.models.refresh_token import RefreshToken
 from app.models.produto_leilao import ProdutoLeilao
 from app.models.produto_venda import ProdutoVenda
+from app.models.rate_limit import RateLimit
 from app.models.usuario import Usuario
 from app.models.vendedor import Vendedor
 
@@ -40,6 +42,8 @@ __all__ = [
     "Produto",
     "ProdutoLeilao",
     "ProdutoVenda",
+    "RateLimit",
+    "RefreshToken",
     "TipoServicoEnum",
     "Usuario",
     "Vendedor",

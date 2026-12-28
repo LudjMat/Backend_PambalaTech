@@ -17,6 +17,7 @@ from sqlalchemy.engine import make_url
 from sqlalchemy.orm import Session
 
 import app.models  # noqa: F401 - register metadata
+from tests.dbutils import stamp_alembic_head
 from app.core.config import settings
 from app.core.database import Base, get_db
 from app.main import app
@@ -74,6 +75,9 @@ def test_session():
             labels_sql = ", ".join(f"'{l}'" for l in labels)
             conn.execute(text(f"CREATE TYPE public.{name} AS ENUM ({labels_sql})"))
     Base.metadata.create_all(engine)
+    stamp_alembic_head(
+        _test_db_url().render_as_string(hide_password=False)
+    )
 
     session = Session(engine)
     _seed(session)

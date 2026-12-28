@@ -1,34 +1,51 @@
-"""Security helpers.
+"""Password hashing with Argon2id.
 
-Phase 1 foundation only: settings placeholders and password hashing helpers.
-Authentication/authorization will be implemented in a later phase.
+Parameters (argon2-cffi defaults, aligned with RFC 9106 recommendations):
+- algorithm: Argon2id
+- time_cost (iterations): 3
+- memory_cost: 65536 KiB (64 MiB)
+- parallelism: 4 lanes
+- hash_len: 32 bytes, salt_len: 16 bytes
+
+Rules:
+- Never store plaintext passwords.
+- Never log passwords, hashes or secrets.
+- NO plaintext fallback: hashes that are not valid Argon2id PHC strings
+  (e.g. the legacy accounts) simply fail verification.
 """
 
-import hashlib
-import hmac
-import secrets
+from argon2 import PasswordHasher
+from argon2.exceptions import VerificationError, VerifyMismatchError
 
-from app.core.config import settings
-
-# Password hashing will move to argon2/bcrypt when auth is implemented.
-# For now we only expose constant-time helpers used by tests/utils.
+_hasher = PasswordHasher(
+    time_cost=3,
+    memory_cost=65536,
+    parallelism=4,
+    hash_len=32,
+    salt_len=16,
+)
 
 
 def hash_password(password: str) -> str:
-    """Deterministic SHA-256 hash - TEMPORARY placeholder.
+    """Return an Argon2id PHC string for `password`."""
+    return _hasher.hash(password)
 
-    TODO(phase-2): replace with argon2 or bcrypt before any real auth work.
+
+def verify_password(password: str, password_hash: str) -> bool:
+    """Constant-time Argon2id verification.
+
+    Returns False for wrong passwords AND for non-Argon2id hashes
+    (legacy accounts stay locked until a secure reset flow).
     """
-    return hashlib.sha256(password.encode("utf-8")).hexdigest()
+    try:
+        return _hasher.verify(password_hash, password)
+    except (VerifyMismatchError, VerificationError, ValueError):
+        return False
 
 
-def verify_password(password: str, hashed: str) -> bool:
-    return hmac.compare_digest(hash_password(password), hashed)
-
-
-def generate_token() -> str:
-    return secrets.token_urlsafe(32)
-
-
-def secret_key_configured() -> bool:
-    return bool(settings.SECRET_KEY) and settings.SECRET_KEY != "change-me"
+def needs_rehash(password_hash: str) -> bool:
+    """True when the hash was produced with outdated parameters."""
+    try:
+        return _hasher.check_needs_rehash(password_hash)
+    except (VerificationError, ValueError):
+        return False

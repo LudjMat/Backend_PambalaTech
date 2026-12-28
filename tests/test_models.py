@@ -27,6 +27,8 @@ from app.models import (
     Produto,
     ProdutoLeilao,
     ProdutoVenda,
+    RateLimit,
+    RefreshToken,
     TipoServicoEnum,
     Usuario,
     Vendedor,
@@ -35,7 +37,7 @@ from app.models import (
 EXPECTED_TABLES = {
     "admin", "avaliacao", "categoria", "cliente", "codigo", "item_pedido",
     "leilao", "pedido", "produto", "produto_leilao", "produto_venda",
-    "usuario", "vendedor",
+    "rate_limit", "refresh_token", "usuario", "vendedor",
 }
 
 EXPECTED_ENUMS = {
@@ -45,13 +47,14 @@ EXPECTED_ENUMS = {
 
 MODELS = [
     Admin, Avaliacao, Categoria, Cliente, Codigo, ItemPedido, Leilao,
-    Pedido, Produto, ProdutoLeilao, ProdutoVenda, Usuario, Vendedor,
+    Pedido, Produto, ProdutoLeilao, ProdutoVenda, RateLimit, RefreshToken,
+    Usuario, Vendedor,
 ]
 
 
 def test_all_models_registered():
     assert set(Base.metadata.tables) == EXPECTED_TABLES
-    assert len(MODELS) == 13
+    assert len(MODELS) == 15
 
 
 def test_enum_definitions():
