@@ -14,6 +14,7 @@ caller chooses to hash, never passwords or tokens.
 """
 
 import hashlib
+import hmac
 import ipaddress
 import logging
 import random
@@ -40,7 +41,19 @@ def _utcnow() -> datetime:
 
 
 def hash_subject(subject: str) -> str:
-    """SHA-256 of a rate-limit subject (IP or normalized identifier)."""
+    """Hash of a rate-limit subject (IP or normalized identifier).
+
+    HMAC-SHA256 keyed by RATE_LIMIT_SUBJECT_SECRET_KEY when configured —
+    identifiers like emails are dictionary-attackable under plain
+    SHA-256, and the keyed MAC prevents offline reversal of stored
+    subjects. Falls back to plain SHA-256 only when no key is configured
+    (local dev); production must set the variable.
+    """
+    key = settings.RATE_LIMIT_SUBJECT_SECRET_KEY
+    if key:
+        return hmac.new(
+            key.encode("utf-8"), subject.encode("utf-8"), hashlib.sha256
+        ).hexdigest()
     return hashlib.sha256(subject.encode("utf-8")).hexdigest()
 
 

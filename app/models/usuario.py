@@ -1,9 +1,9 @@
 """Model for table `usuario` (root entity)."""
 
 import uuid
-from datetime import date
+from datetime import date, datetime
 
-from sqlalchemy import Date, String, Text, UniqueConstraint, func
+from sqlalchemy import Date, DateTime, String, Text, UniqueConstraint, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy.types import Uuid
 
@@ -29,7 +29,11 @@ class Usuario(Base):
     )
     endereco: Mapped[str | None] = mapped_column(Text)
     palavra_passe: Mapped[str] = mapped_column(String(255), nullable=False)
-    email_verificado_em: Mapped[date | None] = mapped_column(nullable=True)
+    # NULL = email not verified. Never auto-set by migrations; only the
+    # legitimate EMAIL_VERIFICATION flow may populate it.
+    email_verificado_em: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
 
     cliente: Mapped["Cliente"] = relationship(back_populates="usuario", uselist=False)
     vendedor: Mapped["Vendedor"] = relationship(back_populates="usuario", uselist=False)

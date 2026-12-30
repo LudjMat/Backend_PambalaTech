@@ -8,6 +8,26 @@ from sqlalchemy.orm import Session
 from app.models.usuario import Usuario
 
 
+def get_by_id_for_update(db: Session, usuario_id: uuid.UUID) -> Usuario | None:
+    """Fetch a user locking the row (SELECT ... FOR UPDATE).
+
+    Used to serialize per-user operations (e.g. code issuance) so two
+    concurrent requests cannot both observe 'no usable code' and insert
+    duplicates.
+    """
+    stmt = select(Usuario).where(Usuario.id == usuario_id).with_for_update()
+    return db.execute(stmt).scalar_one_or_none()
+
+
+def find_by_email(db: Session, email: str) -> Usuario | None:
+    """Find a user by normalized (lowercase) email."""
+    return db.execute(
+        select(Usuario).where(
+            func.lower(Usuario.email) == email.strip().lower()
+        )
+    ).scalar_one_or_none()
+
+
 def find_by_email_or_phone(db: Session, login: str) -> Usuario | None:
     """Find a user by normalized email OR exact phone number."""
     login_clean = login.strip()

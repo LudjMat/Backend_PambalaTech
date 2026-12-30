@@ -83,6 +83,9 @@ def register(
             limit=settings.RATE_LIMIT_REGISTER_IP_LIMIT,
             window_seconds=settings.RATE_LIMIT_REGISTER_IP_WINDOW_SECONDS,
         )
+        # Persist the counter before business logic: a later rollback must
+        # not erase the hit (otherwise failed attempts are unthrottled).
+        db.commit()
         usuario = auth_service.register(db, data)
     except ratelimit.RateLimitExceeded as exc:
         raise _rate_limit_or_429(exc)
@@ -116,6 +119,8 @@ def login(
             limit=settings.RATE_LIMIT_LOGIN_ID_LIMIT,
             window_seconds=settings.RATE_LIMIT_LOGIN_ID_WINDOW_SECONDS,
         )
+        # Persist counters before authentication: failed logins must count.
+        db.commit()
         usuario = auth_service.authenticate(db, data)
     except ratelimit.RateLimitExceeded as exc:
         raise _rate_limit_or_429(exc)
@@ -151,6 +156,8 @@ def refresh(
             limit=settings.RATE_LIMIT_REFRESH_IP_LIMIT,
             window_seconds=settings.RATE_LIMIT_REFRESH_IP_WINDOW_SECONDS,
         )
+        # Persist the counter before rotation (failed refreshes must count).
+        db.commit()
         ip, ua = _client_meta(request)
         new_plain, row = auth_service.rotate_refresh_token(
             db, plain, ip=ip, user_agent=ua
