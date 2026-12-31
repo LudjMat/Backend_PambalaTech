@@ -4,7 +4,7 @@ from fastapi import FastAPI
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
 
-from app.api.v1 import auth, categories, codigo, products
+from app.api.v1 import auth, categories, codigo, products, seller
 from app.core.config import settings
 from app.core.database import get_engine
 
@@ -20,6 +20,7 @@ app.include_router(auth.router, prefix=settings.API_V1_PREFIX)
 app.include_router(categories.router, prefix=settings.API_V1_PREFIX)
 app.include_router(products.router, prefix=settings.API_V1_PREFIX)
 app.include_router(codigo.router, prefix=settings.API_V1_PREFIX)
+app.include_router(seller.router, prefix=settings.API_V1_PREFIX)
 
 
 @app.get("/health")

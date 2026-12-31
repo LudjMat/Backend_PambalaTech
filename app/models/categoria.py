@@ -2,7 +2,7 @@
 
 import uuid
 
-from sqlalchemy import String, Text, UniqueConstraint, func
+from sqlalchemy import Boolean, String, Text, UniqueConstraint, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy.types import Uuid
 
@@ -20,5 +20,8 @@ class Categoria(Base):
     )
     nome_categoria: Mapped[str] = mapped_column(String(100), nullable=False)
     descricao_categoria: Mapped[str | None] = mapped_column(Text)
+    ativo: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=True, server_default="true"
+    )
 
     produtos: Mapped[list["Produto"]] = relationship(back_populates="categoria")

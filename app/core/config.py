@@ -88,6 +88,12 @@ class Settings(BaseSettings):
     RATE_LIMIT_CODE_RESET_CFM_ID_LIMIT: int = 10
     RATE_LIMIT_CODE_RESET_CFM_ID_WINDOW_SECONDS: int = 300
 
+    # Transactional email via Resend (verification + password recovery only)
+    RESEND_API_KEY: str = ""
+    RESEND_FROM_EMAIL: str = ""
+    RESEND_FROM_NAME: str = "PambalaTech"
+    RESEND_API_TIMEOUT_SECONDS: float = 10.0
+
     @model_validator(mode="after")
     def _no_wildcard_origins_in_production(self):
         if self.is_production:
@@ -114,6 +120,17 @@ class Settings(BaseSettings):
                 "RATE_LIMIT_SUBJECT_SECRET_KEY must be set in production "
                 "(HMAC key for rate-limit subjects; SHA-256 fallback is "
                 "dev-only)"
+            )
+        return self
+
+    @model_validator(mode="after")
+    def _resend_required_in_production(self):
+        if self.is_production and (
+            not self.RESEND_API_KEY or not self.RESEND_FROM_EMAIL
+        ):
+            raise ValueError(
+                "RESEND_API_KEY and RESEND_FROM_EMAIL must be set in "
+                "production (transactional email delivery)"
             )
         return self
 

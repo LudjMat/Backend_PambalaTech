@@ -11,6 +11,8 @@ mapped to a single generic 400 detail — expired, used, wrong-purpose and
 wrong-account codes are indistinguishable.
 """
 
+import logging
+
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from sqlalchemy.orm import Session
 
@@ -31,8 +33,30 @@ from app.services.codigo_service import (
     PURPOSE_PASSWORD_RESET,
     CodigoError,
 )
+from app.services.email_service import EmailError
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/auth", tags=["codes"])
+
+def _send_code_email(send_fn, email: str, plain: str) -> None:
+    """Best-effort delivery AFTER the code is committed.
+
+    A delivery failure must not change the public response (that would
+    leak account existence) nor roll back the issued code — the user can
+    simply request a new one, which atomically revokes this one. Errors
+    are logged without the code, key or provider payload.
+    """
+    try:
+        send_fn(email, plain)
+    except EmailError as exc:
+        logger.warning(
+            "code email delivery failed (%s) for requested address", exc
+        )
+    except Exception:
+        # Never let a delivery bug break the anti-enumeration contract.
+        logger.exception("unexpected error while sending code email")
+
 
 _GENERIC_REQUEST_MSG = (
     "Se a conta existir, um código foi enviado para o email indicado."
@@ -117,7 +141,9 @@ def email_verification_request(
             plain, _ = codigo_service.create_code(
                 db, usuario.id, PURPOSE_EMAIL_VERIFICATION
             )
-            email_service.send_verification_email(usuario.email, plain)
+            _send_code_email(
+                email_service.send_verification_email, usuario.email, plain
+            )
     except ratelimit.RateLimitExceeded as exc:
         raise _rate_limit_or_429(exc)
     return MessageOut(mensagem=_GENERIC_REQUEST_MSG)
@@ -182,7 +208,9 @@ def password_reset_request(
             plain, _ = codigo_service.create_code(
                 db, usuario.id, PURPOSE_PASSWORD_RESET
             )
-            email_service.send_password_reset_email(usuario.email, plain)
+            _send_code_email(
+                email_service.send_password_reset_email, usuario.email, plain
+            )
     except ratelimit.RateLimitExceeded as exc:
         raise _rate_limit_or_429(exc)
     return MessageOut(mensagem=_GENERIC_REQUEST_MSG)

@@ -15,7 +15,15 @@ def get_by_id_for_update(db: Session, usuario_id: uuid.UUID) -> Usuario | None:
     concurrent requests cannot both observe 'no usable code' and insert
     duplicates.
     """
-    stmt = select(Usuario).where(Usuario.id == usuario_id).with_for_update()
+    # populate_existing: if this user is already in the identity map with
+    # unexpired attributes, FOR UPDATE must still return the committed
+    # state under the lock (callers revalidate after acquiring it).
+    stmt = (
+        select(Usuario)
+        .where(Usuario.id == usuario_id)
+        .with_for_update()
+        .execution_options(populate_existing=True)
+    )
     return db.execute(stmt).scalar_one_or_none()
 
 

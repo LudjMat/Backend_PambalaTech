@@ -3,6 +3,7 @@
 import uuid
 
 from sqlalchemy import (
+    Boolean,
     CheckConstraint,
     ForeignKey,
     Index,
@@ -53,6 +54,9 @@ class Produto(Base):
         nullable=False,
         default=FormaPagamentoEnum.MULTICAIXA_EXPRESS,
         server_default="MULTICAIXA_EXPRESS",
+    )
+    ativo: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=True, server_default="true"
     )
 
     vendedor: Mapped["Vendedor"] = relationship(back_populates="produtos")

@@ -68,6 +68,12 @@ def find_by_hash_for_update(
             Codigo.proposito == proposito,
         )
         .with_for_update()
+        # populate_existing: callers may hold a stale copy of this row in
+        # the identity map (e.g. an unlocked peek). FOR UPDATE must return
+        # the state actually committed under the lock, or a concurrent
+        # confirm could validate against pre-commit values and double-
+        # consume the code.
+        .execution_options(populate_existing=True)
     )
     return db.execute(stmt).scalar_one_or_none()
 
